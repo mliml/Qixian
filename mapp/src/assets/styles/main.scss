@@ -1,0 +1,239 @@
+// 主样式文件
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  background-color: #f7f8fa;
+}
+
+// 变量
+$primary-color: #1989fa;
+$success-color: #07c160;
+$warning-color: #ff976a;
+$danger-color: #ee0a24;
+$text-color: #323233;
+$text-color-secondary: #969799;
+$border-color: #ebedf0;
+$bg-color: #f7f8fa;
+
+// 页面容器
+.page-container {
+  min-height: 100vh;
+  background: $bg-color;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+// 卡片样式
+.card {
+  background: #fff;
+  border-radius: 8px;
+  margin: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: $text-color;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+// 统计卡片
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.stat-item {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+
+  .stat-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: $primary-color;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: $text-color-secondary;
+    margin-top: 4px;
+  }
+
+  &.success .stat-value {
+    color: $success-color;
+  }
+
+  &.warning .stat-value {
+    color: $warning-color;
+  }
+
+  &.danger .stat-value {
+    color: $danger-color;
+  }
+}
+
+// 快捷入口
+.quick-entry {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 16px;
+  background: #fff;
+  margin: 12px;
+  border-radius: 8px;
+
+  .entry-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .entry-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+
+      &.blue {
+        background: linear-gradient(135deg, #1989fa, #4dabff);
+      }
+
+      &.green {
+        background: linear-gradient(135deg, #07c160, #4cd964);
+      }
+
+      &.orange {
+        background: linear-gradient(135deg, #ff976a, #ffb38a);
+      }
+
+      &.red {
+        background: linear-gradient(135deg, #ee0a24, #ff4d4f);
+      }
+    }
+
+    .entry-text {
+      font-size: 12px;
+      color: $text-color;
+    }
+  }
+}
+
+// 列表样式
+.task-list {
+  background: #fff;
+  margin: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.task-item {
+  padding: 16px;
+  border-bottom: 1px solid $border-color;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: $text-color;
+    }
+  }
+
+  .task-info {
+    font-size: 13px;
+    color: $text-color-secondary;
+    line-height: 1.6;
+  }
+
+  .task-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+
+    .task-time {
+      font-size: 12px;
+      color: $text-color-secondary;
+    }
+  }
+}
+
+// 用户信息头部
+.user-header {
+  background: linear-gradient(135deg, $primary-color, #4dabff);
+  padding: 40px 20px 30px;
+  color: #fff;
+  position: relative;
+
+  .user-info {
+    display: flex;
+    align-items: center;
+
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      margin-right: 16px;
+    }
+
+    .user-detail {
+      .user-name {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+
+      .user-dept {
+        font-size: 14px;
+        opacity: 0.8;
+      }
+    }
+  }
+}
+
+// 表单页面
+.form-container {
+  padding: 12px;
+
+  .form-card {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+}
+
+// 底部按钮
+.bottom-button {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}
