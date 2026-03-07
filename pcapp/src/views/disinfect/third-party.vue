@@ -5,6 +5,13 @@
     </div>
 
     <div class="table-container">
+      <!-- Tab 切换 -->
+      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
+        <el-tab-pane label="常规消毒" name="routine" />
+        <el-tab-pane label="布病消毒" name="brucellosis" />
+        <el-tab-pane label="紧急消毒" name="emergency" />
+      </el-tabs>
+
       <!-- 搜索筛选区 -->
       <div class="search-form">
         <el-form :inline="true" :model="searchForm">
@@ -13,7 +20,7 @@
               <el-option v-for="item in yearOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
-          <el-form-item label="苏木乡镇">
+          <el-form-item label="苏木镇">
             <el-select v-model="searchForm.township" placeholder="请选择" clearable>
               <el-option-group label="镇">
                 <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
@@ -23,7 +30,7 @@
               </el-option-group>
             </el-select>
           </el-form-item>
-          <el-form-item label="嘎查村落">
+          <el-form-item label="嘎查">
             <el-select v-model="searchForm.village" placeholder="请选择" clearable>
               <el-option v-for="item in villageOptions" :key="item" :label="item" :value="item" />
             </el-select>
@@ -60,19 +67,23 @@
       </div>
 
       <!-- 数据表格 -->
-      <el-table :data="tableData" style="width: 100%" v-loading="loading">
-        <el-table-column prop="township" label="苏木乡镇" min-width="100" />
-        <el-table-column prop="village" label="嘎查村落" min-width="130" />
+      <el-table :data="filteredTableData" style="width: 100%" v-loading="loading">
+        <el-table-column prop="township" label="苏木镇" min-width="100" />
+        <el-table-column prop="village" label="嘎查" min-width="130" />
         <el-table-column prop="farmerName" label="牧户名" min-width="80" />
-        <el-table-column prop="address" label="地址" min-width="100" />
-        <el-table-column prop="sheepCount" label="羊(只)" width="80" align="right" />
-        <el-table-column prop="cattleCount" label="牛(头)" width="80" align="right" />
+        <el-table-column v-if="activeTab === 'brucellosis'" prop="outbreakType" label="疫点类型" min-width="80">
+          <template #default="{ row }">
+            {{ row.outbreakType === 'new' ? '新疫点' : row.outbreakType === 'old' ? '旧疫点' : '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="sheepCount" label="羊（只）" width="80" align="right" />
+        <el-table-column prop="cattleCount" label="牛（头）" width="80" align="right" />
         <el-table-column prop="disinfectPlace" label="消毒场所" min-width="120">
           <template #default="{ row }">
             {{ row.disinfectPlace?.join('、') || '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="drugUsage" label="消毒药用量(瓶/袋)" width="100" align="right" />
+        <el-table-column prop="drugUsage" label="消毒药使用量（瓶/袋）" width="120" align="right" />
         <el-table-column prop="staffName" label="消毒员" min-width="80" />
         <el-table-column prop="disinfectTime" label="消毒时间" width="100" align="center" />
         <el-table-column label="操作" width="150" fixed="right" align="center">
@@ -105,14 +116,25 @@
       width="800px"
       :close-on-click-modal="false"
     >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="130px">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="150px">
         <!-- 基本信息 -->
         <div class="form-section">
           <div class="form-section-title">基本信息</div>
+          <!-- 布病消毒：疫点类型 -->
+          <el-row v-if="activeTab === 'brucellosis'" :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="疫点类型" prop="outbreakType">
+                <el-radio-group v-model="formData.outbreakType">
+                  <el-radio value="new">新疫点</el-radio>
+                  <el-radio value="old">旧疫点</el-radio>
+                </el-radio-group>
+              </el-form-item>
+            </el-col>
+          </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="苏木乡镇" prop="township">
-                <el-select v-model="formData.township" placeholder="请选择苏木乡镇" style="width: 100%">
+              <el-form-item label="苏木镇" prop="township">
+                <el-select v-model="formData.township" placeholder="请选择苏木镇" style="width: 100%">
                   <el-option-group label="镇">
                     <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
                   </el-option-group>
@@ -123,8 +145,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="嘎查村落" prop="village">
-                <el-select v-model="formData.village" placeholder="请选择嘎查村落" style="width: 100%">
+              <el-form-item label="嘎查" prop="village">
+                <el-select v-model="formData.village" placeholder="请选择嘎查" style="width: 100%">
                   <el-option v-for="item in villageOptions" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
@@ -136,11 +158,6 @@
                 <el-input v-model="formData.farmerName" placeholder="请输入牧户名" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="地址" prop="address">
-                <el-input v-model="formData.address" placeholder="请输入详细地址" />
-              </el-form-item>
-            </el-col>
           </el-row>
         </div>
 
@@ -149,12 +166,12 @@
           <div class="form-section-title">牲畜信息</div>
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="存栏羊数(只)" prop="sheepCount">
+              <el-form-item label="羊（只）" prop="sheepCount">
                 <el-input-number v-model="formData.sheepCount" :min="0" style="width: 100%" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="存栏牛数(头)" prop="cattleCount">
+              <el-form-item label="牛（头）" prop="cattleCount">
                 <el-input-number v-model="formData.cattleCount" :min="0" style="width: 100%" />
               </el-form-item>
             </el-col>
@@ -199,7 +216,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="消毒药用量(瓶/袋)" prop="drugUsage">
+              <el-form-item label="消毒药使用量（瓶/袋）" prop="drugUsage">
                 <el-input-number v-model="formData.drugUsage" :min="0" style="width: 100%" />
               </el-form-item>
             </el-col>
@@ -281,10 +298,10 @@
         <div class="detail-section">
           <div class="detail-section-title">基本信息</div>
           <el-descriptions :column="2" border>
-            <el-descriptions-item label="苏木乡镇">{{ currentRow.township }}</el-descriptions-item>
-            <el-descriptions-item label="嘎查村落">{{ currentRow.village }}</el-descriptions-item>
+            <el-descriptions-item label="苏木镇">{{ currentRow.township }}</el-descriptions-item>
+            <el-descriptions-item label="嘎查">{{ currentRow.village }}</el-descriptions-item>
             <el-descriptions-item label="牧户名">{{ currentRow.farmerName }}</el-descriptions-item>
-            <el-descriptions-item label="地址">{{ currentRow.address || '-' }}</el-descriptions-item>
+            <el-descriptions-item v-if="activeTab === 'brucellosis'" label="疫点类型">{{ currentRow.outbreakType === 'new' ? '新疫点' : currentRow.outbreakType === 'old' ? '旧疫点' : '-' }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
@@ -292,8 +309,8 @@
         <div class="detail-section">
           <div class="detail-section-title">牲畜信息</div>
           <el-descriptions :column="3" border>
-            <el-descriptions-item label="存栏羊(只)">{{ currentRow.sheepCount || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="存栏牛(头)">{{ currentRow.cattleCount || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="羊（只）">{{ currentRow.sheepCount || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="牛（头）">{{ currentRow.cattleCount || '-' }}</el-descriptions-item>
             <el-descriptions-item label="其他">{{ currentRow.otherStock || '-' }}</el-descriptions-item>
             <el-descriptions-item label="发病时间">{{ currentRow.diseaseTime || '-' }}</el-descriptions-item>
           </el-descriptions>
@@ -306,7 +323,7 @@
             <el-descriptions-item label="消毒场所">{{ currentRow.disinfectPlace?.join('、') || '-' }}</el-descriptions-item>
             <el-descriptions-item label="棚圈面积(㎡)">{{ currentRow.penArea || '-' }}</el-descriptions-item>
             <el-descriptions-item label="圈舍面积(㎡)">{{ currentRow.shedArea || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="消毒药用量">{{ currentRow.drugUsage ? currentRow.drugUsage + ' 瓶/袋' : '-' }}</el-descriptions-item>
+            <el-descriptions-item label="消毒药使用量">{{ currentRow.drugUsage ? currentRow.drugUsage + ' 瓶/袋' : '-' }}</el-descriptions-item>
             <el-descriptions-item label="消毒时间">{{ currentRow.disinfectTime }}</el-descriptions-item>
             <el-descriptions-item label="消毒员">{{ currentRow.staffName }}</el-descriptions-item>
             <el-descriptions-item label="备注" :span="2">{{ currentRow.remark || '-' }}</el-descriptions-item>
@@ -364,9 +381,12 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import SignaturePad from '@/components/SignaturePad.vue'
+
+// Tab 切换
+const activeTab = ref('routine')
 
 // 数据字典
 const townOptions = [
@@ -399,7 +419,7 @@ const villageOptions = [
   '达日罕嘎查'
 ]
 
-const placeOptions = ['棚圈', '圈舍', '其他（工具、场所）']
+const placeOptions = ['棚圈', '圈舍', '其他（设施设备）']
 
 // 年份选项
 const currentYear = new Date().getFullYear()
@@ -423,10 +443,10 @@ const loading = ref(false)
 const tableData = ref([
   {
     id: 1,
+    type: 'routine',
     township: '嘎达布其镇',
     village: '恩格尔社区',
     farmerName: '苏日图',
-    address: 'XX路XX号',
     sheepCount: 180,
     cattleCount: 25,
     otherStock: '',
@@ -444,10 +464,11 @@ const tableData = ref([
   },
   {
     id: 2,
+    type: 'brucellosis',
+    outbreakType: 'new',
     township: '额吉淖尔镇',
     village: '达日罕社区',
     farmerName: '哈斯巴根',
-    address: '',
     sheepCount: 150,
     cattleCount: 40,
     otherStock: '骆驼2头',
@@ -465,26 +486,100 @@ const tableData = ref([
   },
   {
     id: 3,
+    type: 'emergency',
     township: '呼热图淖尔苏木',
     village: '宝拉格社区',
     farmerName: '德力格尔',
-    address: 'YY路YY号',
     sheepCount: 220,
     cattleCount: 18,
     otherStock: '',
     diseaseTime: '2025-03-10',
     penArea: null,
     shedArea: 250,
-    remark: '第三方定期消毒',
+    remark: '第三方紧急消毒',
     disinfectTime: '2025-03-14',
-    disinfectPlace: ['棚圈', '其他（工具、场所）'],
+    disinfectPlace: ['棚圈', '其他（设施设备）'],
     drugUsage: 7,
     staffName: '第三方消毒员C',
     farmerSign: '',
     staffSign: '',
     photos: []
+  },
+  {
+    id: 4,
+    type: 'brucellosis',
+    outbreakType: 'old',
+    township: '满都胡宝拉格镇',
+    village: '舒盖图社区',
+    farmerName: '朝鲁门',
+    sheepCount: 100,
+    cattleCount: 20,
+    otherStock: '',
+    diseaseTime: '2025-03-05',
+    penArea: 150,
+    shedArea: 80,
+    remark: '旧疫点复查消毒',
+    disinfectTime: '2025-03-06',
+    disinfectPlace: ['棚圈', '圈舍', '其他（设施设备）'],
+    drugUsage: 12,
+    staffName: '第三方消毒员A',
+    farmerSign: '',
+    staffSign: '',
+    photos: []
+  },
+  {
+    id: 5,
+    type: 'routine',
+    township: '阿拉坦合力苏木',
+    village: '巴彦杭盖嘎查',
+    farmerName: '额尔敦',
+    sheepCount: 60,
+    cattleCount: 45,
+    otherStock: '',
+    diseaseTime: '',
+    penArea: null,
+    shedArea: 180,
+    remark: '',
+    disinfectTime: '2025-03-11',
+    disinfectPlace: ['圈舍'],
+    drugUsage: 10,
+    staffName: '第三方消毒员C',
+    farmerSign: '',
+    staffSign: '',
+    photos: []
+  },
+  {
+    id: 6,
+    type: 'emergency',
+    township: '嘎海乐苏木',
+    village: '乌兰格日勒嘎查',
+    farmerName: '那仁巴图',
+    sheepCount: 180,
+    cattleCount: 35,
+    otherStock: '马2匹',
+    diseaseTime: '2025-03-07',
+    penArea: 200,
+    shedArea: 120,
+    remark: '紧急消毒',
+    disinfectTime: '2025-03-09',
+    disinfectPlace: ['棚圈', '圈舍'],
+    drugUsage: 15,
+    staffName: '第三方消毒员B',
+    farmerSign: '',
+    staffSign: '',
+    photos: []
   }
 ])
+
+// 按 tab 过滤数据
+const filteredTableData = computed(() => {
+  return tableData.value.filter(item => item.type === activeTab.value)
+})
+
+// Tab 切换
+const handleTabChange = () => {
+  currentPage.value = 1
+}
 
 // 表单相关
 const formDialogVisible = ref(false)
@@ -492,10 +587,11 @@ const formRef = ref(null)
 const isEdit = ref(false)
 const formData = reactive({
   id: null,
+  type: '',
   township: '',
   village: '',
   farmerName: '',
-  address: '',
+  outbreakType: '',
   sheepCount: null,
   cattleCount: null,
   otherStock: '',
@@ -513,8 +609,8 @@ const formData = reactive({
 })
 
 const formRules = {
-  township: [{ required: true, message: '请选择苏木乡镇', trigger: 'change' }],
-  village: [{ required: true, message: '请选择嘎查村落', trigger: 'change' }],
+  township: [{ required: true, message: '请选择苏木镇', trigger: 'change' }],
+  village: [{ required: true, message: '请选择嘎查', trigger: 'change' }],
   farmerName: [{ required: true, message: '请输入牧户名', trigger: 'blur' }],
   disinfectTime: [{ required: true, message: '请选择消毒时间', trigger: 'change' }],
   disinfectPlace: [{ required: true, message: '请选择消毒场所', trigger: 'change' }],
@@ -560,6 +656,7 @@ const handleCurrentChange = (val) => {
 const handleAdd = () => {
   isEdit.value = false
   resetForm()
+  formData.type = activeTab.value
   formDialogVisible.value = true
 }
 
@@ -621,10 +718,11 @@ const handleSubmit = () => {
 // 重置表单
 const resetForm = () => {
   formData.id = null
+  formData.type = ''
   formData.township = ''
   formData.village = ''
   formData.farmerName = ''
-  formData.address = ''
+  formData.outbreakType = ''
   formData.sheepCount = null
   formData.cattleCount = null
   formData.otherStock = ''

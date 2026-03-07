@@ -51,9 +51,9 @@
               <span>01-免疫应用</span>
             </template>
             <el-menu-item index="/immunity/mandatory">强制免疫</el-menu-item>
-            <el-menu-item index="/immunity/supplementary">补充免疫</el-menu-item>
-            <el-menu-item index="/immunity/emergency">紧急免疫</el-menu-item>
-            <el-menu-item index="/immunity/reaction">免疫副反应</el-menu-item>
+            <el-menu-item index="/immunity/supplement">补免</el-menu-item>
+            <el-menu-item index="/immunity/booster">加强免疫</el-menu-item>
+            <el-menu-item index="/immunity/reaction">副反应鉴定表</el-menu-item>
           </el-sub-menu>
 
           <!-- 02-消毒灭源管理 -->
@@ -62,9 +62,8 @@
               <el-icon><Brush /></el-icon>
               <span>02-消毒灭源管理</span>
             </template>
-            <el-menu-item index="/disinfect/sumu">苏木镇消毒灭源管理</el-menu-item>
-            <el-menu-item index="/disinfect/third-party">第三方消毒灭源管理</el-menu-item>
-            <el-menu-item index="/disinfect/emergency">紧急消杀</el-menu-item>
+            <el-menu-item index="/disinfect/sumu">苏木镇消毒</el-menu-item>
+            <el-menu-item index="/disinfect/third-party">第三方消毒</el-menu-item>
           </el-sub-menu>
 
           <!-- 03-动物防疫监督 -->
@@ -73,9 +72,9 @@
               <el-icon><View /></el-icon>
               <span>03-动物防疫监督</span>
             </template>
-            <el-menu-item index="/supervision/special">专项流调</el-menu-item>
             <el-menu-item index="/supervision/brucellosis">布病流调</el-menu-item>
             <el-menu-item index="/supervision/routine">常规流调</el-menu-item>
+            <el-menu-item index="/supervision/special">专项流调</el-menu-item>
           </el-sub-menu>
 
           <!-- 04-动物检疫管理 -->
@@ -84,8 +83,10 @@
               <el-icon><Stamp /></el-icon>
               <span>04-动物检疫管理</span>
             </template>
-            <el-menu-item index="/quarantine/animal-tag">动物免疫标识</el-menu-item>
-            <el-menu-item index="/quarantine/slaughter-tag">屠宰企业标识</el-menu-item>
+            <el-menu-item index="/quarantine/animal-tag">动物免疫标识佩戴登记表</el-menu-item>
+            <el-menu-item index="/quarantine/origin">产地检疫</el-menu-item>
+            <el-menu-item index="/quarantine/slaughter">屠宰检疫</el-menu-item>
+            <el-menu-item index="/quarantine/echinococcosis">包虫病集中屠宰溯源登记表</el-menu-item>
           </el-sub-menu>
 
           <!-- 05-兽医实验室 -->
@@ -94,9 +95,9 @@
               <el-icon><FirstAidKit /></el-icon>
               <span>05-兽医实验室</span>
             </template>
+            <el-menu-item index="/laboratory/submission">化验室检验样品送检单</el-menu-item>
             <el-menu-item index="/laboratory/sampling">实验室采样</el-menu-item>
             <el-menu-item index="/laboratory/testing">实验室检测</el-menu-item>
-            <el-menu-item index="/laboratory/submission">实验室送检</el-menu-item>
             <el-menu-item index="/laboratory/equipment">仪器设备管理</el-menu-item>
           </el-sub-menu>
 
@@ -108,6 +109,26 @@
             </template>
             <el-menu-item index="/harmless/dead-animal">病死畜无害化处理</el-menu-item>
             <el-menu-item index="/harmless/medical-waste">医疗垃圾无害化处理</el-menu-item>
+          </el-sub-menu>
+
+          <!-- 07-边境动物疫情监测站 -->
+          <el-sub-menu index="border">
+            <template #title>
+              <el-icon><MapLocation /></el-icon>
+              <span>07-边境动物疫情监测站</span>
+            </template>
+            <el-menu-item index="/border/patrol">边境动物疫情观察点巡查记录表</el-menu-item>
+          </el-sub-menu>
+
+          <!-- 08-农畜产品监测站 -->
+          <el-sub-menu index="agri-monitor">
+            <template #title>
+              <el-icon><Food /></el-icon>
+              <span>08-农畜产品监测站</span>
+            </template>
+            <el-menu-item index="/agri-monitor/rapid">快速检测</el-menu-item>
+            <el-menu-item index="/agri-monitor/supervision">监督抽检</el-menu-item>
+            <el-menu-item index="/agri-monitor/routine">例行监测</el-menu-item>
           </el-sub-menu>
         </el-menu>
       </el-scrollbar>

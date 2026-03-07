@@ -28,8 +28,8 @@
               <el-option v-for="item in animalTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
-          <el-form-item label="防疫项目">
-            <el-select v-model="searchForm.project" placeholder="请选择" clearable>
+          <el-form-item label="免疫种类">
+            <el-select v-model="searchForm.immuneType" placeholder="请选择" clearable>
               <el-option v-for="item in projectOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
@@ -68,14 +68,13 @@
       <el-table :data="tableData" style="width: 100%" v-loading="loading">
         <el-table-column prop="township" label="苏木乡镇" min-width="100" />
         <el-table-column prop="village" label="嘎查村落" min-width="130" />
-        <el-table-column prop="farmerName" label="牧户名" min-width="80" />
+        <el-table-column prop="farmerName" label="养殖户" min-width="80" />
         <el-table-column prop="animalType" label="畜种" width="80" align="center">
           <template #default="{ row }">
             {{ getAnimalTypeLabel(row.animalType) }}
           </template>
         </el-table-column>
-        <el-table-column prop="project" label="防疫项目" min-width="100" />
-        <el-table-column prop="staffName" label="防疫员" min-width="80" />
+        <el-table-column prop="immuneType" label="免疫种类" min-width="100" />
         <el-table-column prop="stockCount" label="存栏数" width="80" align="right" />
         <el-table-column prop="actualCount" label="实有头数" width="80" align="right" />
         <el-table-column prop="immuneCount" label="防疫头数" width="80" align="right" />
@@ -138,8 +137,8 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="牧户名" prop="farmerName">
-                <el-input v-model="formData.farmerName" placeholder="请输入牧户名" />
+              <el-form-item label="养殖户" prop="farmerName">
+                <el-input v-model="formData.farmerName" placeholder="请输入养殖户" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -150,15 +149,10 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="防疫项目" prop="project">
-                <el-select v-model="formData.project" placeholder="请选择防疫项目" style="width: 100%">
+              <el-form-item label="免疫种类" prop="immuneType">
+                <el-select v-model="formData.immuneType" placeholder="请选择免疫种类" style="width: 100%">
                   <el-option v-for="item in projectOptions" :key="item" :label="item" :value="item" />
                 </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="防疫员姓名" prop="staffName">
-                <el-input v-model="formData.staffName" placeholder="自动填充" readonly />
               </el-form-item>
             </el-col>
           </el-row>
@@ -173,23 +167,6 @@
                 <el-select v-model="formData.animalType" placeholder="请选择畜种" style="width: 100%">
                   <el-option v-for="item in animalTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="耳标号" prop="earTag">
-                <el-input v-model="formData.earTag" placeholder="请输入耳标号" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="佩戴数" prop="tagCount">
-                <el-input-number v-model="formData.tagCount" :min="0" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="佩戴时间" prop="tagDate">
-                <el-date-picker v-model="formData.tagDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -287,8 +264,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="畜主签名" prop="ownerSign">
-                <SignaturePad v-model="formData.ownerSign" :width="300" :height="120" placeholder="畜主签名" />
+              <el-form-item label="养殖户签名" prop="ownerSign">
+                <SignaturePad v-model="formData.ownerSign" :width="300" :height="120" placeholder="养殖户签名" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -309,10 +286,9 @@
           <el-descriptions :column="2" border>
             <el-descriptions-item label="苏木乡镇">{{ currentRow.township }}</el-descriptions-item>
             <el-descriptions-item label="嘎查村落">{{ currentRow.village }}</el-descriptions-item>
-            <el-descriptions-item label="牧户名">{{ currentRow.farmerName }}</el-descriptions-item>
+            <el-descriptions-item label="养殖户">{{ currentRow.farmerName }}</el-descriptions-item>
             <el-descriptions-item label="联系方式">{{ currentRow.phone }}</el-descriptions-item>
-            <el-descriptions-item label="防疫项目">{{ currentRow.project }}</el-descriptions-item>
-            <el-descriptions-item label="防疫员姓名">{{ currentRow.staffName }}</el-descriptions-item>
+            <el-descriptions-item label="免疫种类">{{ currentRow.immuneType }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
@@ -321,9 +297,6 @@
           <div class="detail-section-title">牲畜信息</div>
           <el-descriptions :column="2" border>
             <el-descriptions-item label="畜种">{{ getAnimalTypeLabel(currentRow.animalType) }}</el-descriptions-item>
-            <el-descriptions-item label="耳标号">{{ currentRow.earTag || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="佩戴数">{{ currentRow.tagCount || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="佩戴时间">{{ currentRow.tagDate || '-' }}</el-descriptions-item>
             <el-descriptions-item label="存栏数">{{ currentRow.stockCount }}</el-descriptions-item>
             <el-descriptions-item label="实有头数">{{ currentRow.actualCount }}</el-descriptions-item>
             <el-descriptions-item label="防疫头数">{{ currentRow.immuneCount }}</el-descriptions-item>
@@ -371,9 +344,9 @@
               </div>
             </el-col>
             <el-col :span="12">
-              <div class="sign-label">畜主签名：</div>
+              <div class="sign-label">养殖户签名：</div>
               <div class="sign-image">
-                <img v-if="currentRow.ownerSign" :src="currentRow.ownerSign" alt="畜主签名" />
+                <img v-if="currentRow.ownerSign" :src="currentRow.ownerSign" alt="养殖户签名" />
                 <span v-else class="no-sign">未签字</span>
               </div>
             </el-col>
@@ -470,7 +443,7 @@ const searchForm = reactive({
   year: '',
   township: '',
   animalType: '',
-  project: '',
+  immuneType: '',
   dateRange: []
 })
 
@@ -488,12 +461,8 @@ const tableData = ref([
     village: '巴彦哈日阿图嘎查',
     farmerName: '巴特尔',
     phone: '13800138001',
-    project: '2025春防',
-    staffName: '张伟',
+    immuneType: '2025春防',
     animalType: 'cattle',
-    earTag: '15XXXX00001',
-    tagCount: 120,
-    tagDate: '2025-03-15',
     stockCount: 150,
     actualCount: 120,
     immuneCount: 120,
@@ -512,12 +481,8 @@ const tableData = ref([
     village: '萨如拉塔拉嘎查',
     farmerName: '阿古达木',
     phone: '13900139002',
-    project: '2025春防',
-    staffName: '李娜',
+    immuneType: '2025春防',
     animalType: 'sheep',
-    earTag: '15XXXX00002',
-    tagCount: 350,
-    tagDate: '2025-03-10',
     stockCount: 400,
     actualCount: 350,
     immuneCount: 350,
@@ -536,12 +501,8 @@ const tableData = ref([
     village: '巴彦温都尔嘎查',
     farmerName: '乌力吉',
     phone: '13700137003',
-    project: '口蹄疫强制免疫',
-    staffName: '王强',
+    immuneType: '口蹄疫强制免疫',
     animalType: 'cattle',
-    earTag: '15XXXX00003',
-    tagCount: 85,
-    tagDate: '2025-03-12',
     stockCount: 100,
     actualCount: 85,
     immuneCount: 85,
@@ -566,12 +527,8 @@ const formData = reactive({
   village: '',
   farmerName: '',
   phone: '',
-  project: '',
-  staffName: '',
+  immuneType: '',
   animalType: '',
-  earTag: '',
-  tagCount: null,
-  tagDate: '',
   stockCount: null,
   actualCount: null,
   immuneCount: null,
@@ -588,9 +545,9 @@ const formData = reactive({
 const formRules = {
   township: [{ required: true, message: '请选择苏木乡镇', trigger: 'change' }],
   village: [{ required: true, message: '请选择嘎查村落', trigger: 'change' }],
-  farmerName: [{ required: true, message: '请输入牧户名', trigger: 'blur' }],
+  farmerName: [{ required: true, message: '请输入养殖户', trigger: 'blur' }],
   phone: [{ required: true, message: '请输入联系方式', trigger: 'blur' }],
-  project: [{ required: true, message: '请选择防疫项目', trigger: 'change' }],
+  immuneType: [{ required: true, message: '请选择免疫种类', trigger: 'change' }],
   animalType: [{ required: true, message: '请选择畜种', trigger: 'change' }],
   actualCount: [{ required: true, message: '请输入实有头数', trigger: 'blur' }],
   stockCount: [{ required: true, message: '请输入存栏数', trigger: 'blur' }],
@@ -616,7 +573,7 @@ const handleReset = () => {
   searchForm.year = ''
   searchForm.township = ''
   searchForm.animalType = ''
-  searchForm.project = ''
+  searchForm.immuneType = ''
   searchForm.dateRange = []
   handleSearch()
 }
@@ -648,8 +605,6 @@ const handleRemove = (file) => {
 const handleAdd = () => {
   isEdit.value = false
   resetForm()
-  // 自动填充防疫员姓名（模拟从当前登录用户获取）
-  formData.staffName = '当前登录用户'
   formDialogVisible.value = true
 }
 
@@ -714,12 +669,8 @@ const resetForm = () => {
   formData.village = ''
   formData.farmerName = ''
   formData.phone = ''
-  formData.project = ''
-  formData.staffName = ''
+  formData.immuneType = ''
   formData.animalType = ''
-  formData.earTag = ''
-  formData.tagCount = null
-  formData.tagDate = ''
   formData.stockCount = null
   formData.actualCount = null
   formData.immuneCount = null

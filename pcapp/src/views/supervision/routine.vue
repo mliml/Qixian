@@ -73,7 +73,7 @@
         </el-table-column>
         <el-table-column prop="sickCount" label="发病数量" width="70" align="right" />
         <el-table-column prop="deathCount" label="病死数量" width="70" align="right" />
-        <el-table-column prop="reporter" label="防疫员" min-width="80" />
+        <el-table-column prop="reporter" label="填表人" min-width="80" />
         <el-table-column prop="reportDate" label="日期" width="100" align="center" />
         <el-table-column label="操作" width="150" fixed="right" align="center">
           <template #default="{ row }">
@@ -116,8 +116,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="防疫员" prop="reporter">
-                <el-input v-model="formData.reporter" placeholder="请输入防疫员" />
+              <el-form-item label="填表人" prop="reporter">
+                <el-input v-model="formData.reporter" placeholder="请输入填表人" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -301,7 +301,7 @@
           <div class="detail-section-title">基本信息</div>
           <el-descriptions :column="3" border>
             <el-descriptions-item label="填报单位">{{ currentRow.reportUnit || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="防疫员">{{ currentRow.reporter || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="填表人">{{ currentRow.reporter || '-' }}</el-descriptions-item>
             <el-descriptions-item label="审核人">{{ currentRow.reviewer || '-' }}</el-descriptions-item>
             <el-descriptions-item label="联系电话">{{ currentRow.phone || '-' }}</el-descriptions-item>
             <el-descriptions-item label="日期">{{ currentRow.reportDate || '-' }}</el-descriptions-item>

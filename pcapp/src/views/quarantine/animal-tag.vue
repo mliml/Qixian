@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="page-header">
-      <h2>动物免疫标识</h2>
+      <h2>动物免疫标识佩戴登记表</h2>
     </div>
 
     <div class="table-container">

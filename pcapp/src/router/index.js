@@ -84,22 +84,22 @@ const routes = [
             meta: { title: '强制免疫' }
           },
           {
-            path: 'supplementary',
-            name: 'SupplementaryImmunity',
-            component: () => import('@/views/immunity/supplementary.vue'),
-            meta: { title: '补充免疫' }
+            path: 'supplement',
+            name: 'SupplementImmunity',
+            component: () => import('@/views/immunity/supplement.vue'),
+            meta: { title: '补免' }
           },
           {
-            path: 'emergency',
-            name: 'EmergencyImmunity',
-            component: () => import('@/views/immunity/emergency.vue'),
-            meta: { title: '紧急免疫' }
+            path: 'booster',
+            name: 'BoosterImmunity',
+            component: () => import('@/views/immunity/booster.vue'),
+            meta: { title: '加强免疫' }
           },
           {
             path: 'reaction',
             name: 'ImmunityReaction',
             component: () => import('@/views/immunity/reaction.vue'),
-            meta: { title: '免疫副反应' }
+            meta: { title: '副反应鉴定表' }
           }
         ]
       },
@@ -113,19 +113,13 @@ const routes = [
             path: 'sumu',
             name: 'SumuDisinfect',
             component: () => import('@/views/disinfect/sumu.vue'),
-            meta: { title: '苏木镇消毒灭源管理' }
+            meta: { title: '苏木镇消毒' }
           },
           {
             path: 'third-party',
             name: 'ThirdPartyDisinfect',
             component: () => import('@/views/disinfect/third-party.vue'),
-            meta: { title: '第三方消毒灭源管理' }
-          },
-          {
-            path: 'emergency',
-            name: 'EmergencyDisinfect',
-            component: () => import('@/views/disinfect/emergency.vue'),
-            meta: { title: '紧急消杀' }
+            meta: { title: '第三方消毒' }
           }
         ]
       },
@@ -135,12 +129,6 @@ const routes = [
         name: 'Supervision',
         meta: { title: '03-动物防疫监督', icon: 'View' },
         children: [
-          {
-            path: 'special',
-            name: 'SpecialSurvey',
-            component: () => import('@/views/supervision/special.vue'),
-            meta: { title: '专项流调' }
-          },
           {
             path: 'brucellosis',
             name: 'BrucellosisSurvey',
@@ -152,6 +140,12 @@ const routes = [
             name: 'RoutineSurvey',
             component: () => import('@/views/supervision/routine.vue'),
             meta: { title: '常规流调' }
+          },
+          {
+            path: 'special',
+            name: 'SpecialSurvey',
+            component: () => import('@/views/supervision/special.vue'),
+            meta: { title: '专项流调' }
           }
         ]
       },
@@ -165,13 +159,25 @@ const routes = [
             path: 'animal-tag',
             name: 'AnimalTag',
             component: () => import('@/views/quarantine/animal-tag.vue'),
-            meta: { title: '动物免疫标识' }
+            meta: { title: '动物免疫标识佩戴登记表' }
           },
           {
-            path: 'slaughter-tag',
-            name: 'SlaughterTag',
-            component: () => import('@/views/quarantine/slaughter-tag.vue'),
-            meta: { title: '屠宰企业标识' }
+            path: 'origin',
+            name: 'OriginQuarantine',
+            component: () => import('@/views/quarantine/origin.vue'),
+            meta: { title: '产地检疫' }
+          },
+          {
+            path: 'slaughter',
+            name: 'SlaughterQuarantine',
+            component: () => import('@/views/quarantine/slaughter.vue'),
+            meta: { title: '屠宰检疫' }
+          },
+          {
+            path: 'echinococcosis',
+            name: 'Echinococcosis',
+            component: () => import('@/views/quarantine/echinococcosis.vue'),
+            meta: { title: '包虫病集中屠宰溯源登记表' }
           }
         ]
       },
@@ -181,6 +187,12 @@ const routes = [
         name: 'Laboratory',
         meta: { title: '05-兽医实验室', icon: 'Help' },
         children: [
+          {
+            path: 'submission',
+            name: 'LabSubmission',
+            component: () => import('@/views/laboratory/submission.vue'),
+            meta: { title: '化验室检验样品送检单' }
+          },
           {
             path: 'sampling',
             name: 'LabSampling',
@@ -192,12 +204,6 @@ const routes = [
             name: 'LabTesting',
             component: () => import('@/views/laboratory/testing.vue'),
             meta: { title: '实验室检测' }
-          },
-          {
-            path: 'submission',
-            name: 'LabSubmission',
-            component: () => import('@/views/laboratory/submission.vue'),
-            meta: { title: '实验室送检' }
           },
           {
             path: 'equipment',
@@ -224,6 +230,46 @@ const routes = [
             name: 'MedicalWasteProcess',
             component: () => import('@/views/harmless/medical-waste.vue'),
             meta: { title: '医疗垃圾无害化处理' }
+          }
+        ]
+      },
+      // 07-边境动物疫情监测站
+      {
+        path: 'border',
+        name: 'Border',
+        meta: { title: '07-边境动物疫情监测站', icon: 'MapLocation' },
+        children: [
+          {
+            path: 'patrol',
+            name: 'BorderPatrol',
+            component: () => import('@/views/border/patrol.vue'),
+            meta: { title: '边境动物疫情观察点巡查记录表' }
+          }
+        ]
+      },
+      // 08-农畜产品监测站
+      {
+        path: 'agri-monitor',
+        name: 'AgriMonitor',
+        meta: { title: '08-农畜产品监测站', icon: 'Food' },
+        children: [
+          {
+            path: 'rapid',
+            name: 'RapidTest',
+            component: () => import('@/views/agri-monitor/rapid.vue'),
+            meta: { title: '快速检测' }
+          },
+          {
+            path: 'supervision',
+            name: 'AgriSupervision',
+            component: () => import('@/views/agri-monitor/supervision.vue'),
+            meta: { title: '监督抽检' }
+          },
+          {
+            path: 'routine',
+            name: 'AgriRoutine',
+            component: () => import('@/views/agri-monitor/routine.vue'),
+            meta: { title: '例行监测' }
           }
         ]
       }

@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="page-header">
-      <h2>免疫副反应</h2>
+      <h2>副反应鉴定表</h2>
     </div>
 
     <div class="table-container">
@@ -28,7 +28,7 @@
               <el-option v-for="item in animalTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
-          <el-form-item label="副反应时间">
+          <el-form-item label="时间">
             <el-date-picker
               v-model="searchForm.dateRange"
               type="daterange"
@@ -63,15 +63,15 @@
       <el-table :data="tableData" style="width: 100%" v-loading="loading">
         <el-table-column prop="township" label="苏木乡镇" min-width="100" />
         <el-table-column prop="village" label="嘎查村落" min-width="130" />
-        <el-table-column prop="farmerName" label="牧户名" min-width="80" />
+        <el-table-column prop="farmerName" label="畜主姓名" min-width="80" />
         <el-table-column prop="animalType" label="畜种" width="80" align="center">
           <template #default="{ row }">
             {{ getAnimalTypeLabel(row.animalType) }}
           </template>
         </el-table-column>
-        <el-table-column prop="project" label="防疫项目" min-width="100" />
-        <el-table-column prop="reactionType" label="副反应类型" width="100" />
-        <el-table-column prop="reactionTime" label="副反应时间" width="120" align="center" />
+        <el-table-column prop="medicine" label="疫苗名称" min-width="120" />
+        <el-table-column prop="deathTime" label="死亡时间" width="120" align="center" />
+        <el-table-column prop="abortionTime" label="流产时间" width="120" align="center" />
         <el-table-column prop="estimatedValue" label="评估金额(万元)" width="120" align="right">
           <template #default="{ row }">
             {{ row.estimatedValue ? row.estimatedValue.toFixed(2) : '-' }}
@@ -107,11 +107,16 @@
       width="900px"
       :close-on-click-modal="false"
     >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="130px">
         <!-- 基本信息 -->
         <div class="form-section">
           <div class="form-section-title">基本信息</div>
           <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="制表单位" prop="reportUnit">
+                <el-input v-model="formData.reportUnit" placeholder="请输入制表单位" />
+              </el-form-item>
+            </el-col>
             <el-col :span="8">
               <el-form-item label="苏木乡镇" prop="township">
                 <el-select v-model="formData.township" placeholder="请选择苏木乡镇" style="width: 100%">
@@ -131,23 +136,21 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="8">
-              <el-form-item label="牧户名" prop="farmerName">
-                <el-input v-model="formData.farmerName" placeholder="请输入牧户名" />
-              </el-form-item>
-            </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="联系方式" prop="phone">
-                <el-input v-model="formData.phone" placeholder="请输入联系方式" />
+              <el-form-item label="畜主姓名" prop="farmerName">
+                <el-input v-model="formData.farmerName" placeholder="请输入畜主姓名" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="防疫项目" prop="project">
-                <el-select v-model="formData.project" placeholder="请选择防疫项目" style="width: 100%">
-                  <el-option v-for="item in projectOptions" :key="item" :label="item" :value="item" />
-                </el-select>
+              <el-form-item label="地址" prop="address">
+                <el-input v-model="formData.address" placeholder="请输入地址" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="畜主电话" prop="ownerPhone">
+                <el-input v-model="formData.ownerPhone" placeholder="请输入畜主电话" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -165,13 +168,62 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="岁龄" prop="age">
-                <el-input v-model="formData.age" placeholder="请输入岁龄" />
+              <el-form-item label="品种" prop="breed">
+                <el-input v-model="formData.breed" placeholder="请输入品种" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="评估金额(万元)" prop="estimatedValue">
+              <el-form-item label="岁（月）龄" prop="age">
+                <el-input v-model="formData.age" placeholder="请输入岁（月）龄" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="动物评估金额(万元)" prop="estimatedValue" label-width="160px">
                 <el-input-number v-model="formData.estimatedValue" :min="0" :precision="2" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 药品信息 -->
+        <div class="form-section">
+          <div class="form-section-title">药品信息</div>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="疫苗名称" prop="medicine">
+                <el-select
+                  v-model="formData.medicine"
+                  filterable
+                  allow-create
+                  placeholder="请选择或输入疫苗名称"
+                  style="width: 100%"
+                >
+                  <el-option v-for="item in medicineOptions" :key="item" :label="item" :value="item" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="生产厂家" prop="manufacturer">
+                <el-input v-model="formData.manufacturer" placeholder="请输入生产厂家" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="疫苗批号" prop="batchNo">
+                <el-input v-model="formData.batchNo" placeholder="请输入疫苗批号" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="注射计量" prop="dosage">
+                <el-input v-model="formData.dosage" placeholder="请输入注射计量" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="免疫时间" prop="immuneTime">
+                <el-date-picker v-model="formData.immuneTime" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -181,16 +233,14 @@
         <div class="form-section">
           <div class="form-section-title">副反应情况</div>
           <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="副反应类型" prop="reactionType">
-                <el-select v-model="formData.reactionType" placeholder="请选择副反应类型" style="width: 100%">
-                  <el-option v-for="item in reactionTypeOptions" :key="item" :label="item" :value="item" />
-                </el-select>
+            <el-col :span="12">
+              <el-form-item label="死亡时间" prop="deathTime">
+                <el-date-picker v-model="formData.deathTime" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
               </el-form-item>
             </el-col>
-            <el-col :span="8">
-              <el-form-item label="副反应时间" prop="reactionTime">
-                <el-date-picker v-model="formData.reactionTime" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
+            <el-col :span="12">
+              <el-form-item label="流产时间" prop="abortionTime">
+                <el-date-picker v-model="formData.abortionTime" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -212,43 +262,6 @@
             <el-col :span="24">
               <el-form-item label="鉴定结果" prop="conclusion">
                 <el-input v-model="formData.conclusion" type="textarea" :rows="3" placeholder="请输入鉴定结果" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </div>
-
-        <!-- 药品信息 -->
-        <div class="form-section">
-          <div class="form-section-title">药品信息</div>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="药品名" prop="medicine">
-                <el-select
-                  v-model="formData.medicine"
-                  filterable
-                  allow-create
-                  placeholder="请选择或输入药品名"
-                  style="width: 100%"
-                >
-                  <el-option v-for="item in medicineOptions" :key="item" :label="item" :value="item" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="厂家名" prop="manufacturer">
-                <el-input v-model="formData.manufacturer" placeholder="请输入厂家名" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="批号" prop="batchNo">
-                <el-input v-model="formData.batchNo" placeholder="请输入批号" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="剂量" prop="dosage">
-                <el-input v-model="formData.dosage" placeholder="请输入剂量" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -282,13 +295,25 @@
           <div class="form-section-title">签字确认</div>
           <el-row :gutter="20">
             <el-col :span="12">
+              <el-form-item label="畜主签字" prop="ownerSign">
+                <SignaturePad v-model="formData.ownerSign" :width="300" :height="120" placeholder="畜主签字" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
               <el-form-item label="防疫员签字" prop="staffSign">
                 <SignaturePad v-model="formData.staffSign" :width="300" :height="120" placeholder="防疫员签字" />
               </el-form-item>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="畜主签字" prop="ownerSign">
-                <SignaturePad v-model="formData.ownerSign" :width="300" :height="120" placeholder="畜主签字" />
+              <el-form-item label="畜主电话" prop="ownerPhone">
+                <el-input v-model="formData.ownerPhone" placeholder="请输入畜主电话" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="防疫员电话" prop="staffPhone">
+                <el-input v-model="formData.staffPhone" placeholder="请输入防疫员电话" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -299,8 +324,27 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
+              <el-form-item label="鉴定日期" prop="appraisalDate">
+                <el-date-picker v-model="formData.appraisalDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
               <el-form-item label="负责人签字" prop="leaderSign">
                 <SignaturePad v-model="formData.leaderSign" :width="300" :height="120" placeholder="负责人签字" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="苏木镇场章" prop="sumuStamp">
+                <el-input v-model="formData.sumuStamp" placeholder="请输入苏木镇场章" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="负责人日期" prop="leaderDate">
+                <el-date-picker v-model="formData.leaderDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -319,11 +363,12 @@
         <div class="detail-section">
           <div class="detail-section-title">基本信息</div>
           <el-descriptions :column="3" border>
+            <el-descriptions-item label="制表单位">{{ currentRow.reportUnit || '-' }}</el-descriptions-item>
             <el-descriptions-item label="苏木乡镇">{{ currentRow.township }}</el-descriptions-item>
             <el-descriptions-item label="嘎查村落">{{ currentRow.village }}</el-descriptions-item>
-            <el-descriptions-item label="牧户名">{{ currentRow.farmerName }}</el-descriptions-item>
-            <el-descriptions-item label="联系方式">{{ currentRow.phone || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="防疫项目" :span="2">{{ currentRow.project }}</el-descriptions-item>
+            <el-descriptions-item label="畜主姓名">{{ currentRow.farmerName }}</el-descriptions-item>
+            <el-descriptions-item label="地址">{{ currentRow.address || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="畜主电话">{{ currentRow.ownerPhone || '-' }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
@@ -332,20 +377,9 @@
           <div class="detail-section-title">动物信息</div>
           <el-descriptions :column="3" border>
             <el-descriptions-item label="畜种">{{ getAnimalTypeLabel(currentRow.animalType) }}</el-descriptions-item>
-            <el-descriptions-item label="岁龄">{{ currentRow.age || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="评估金额">{{ currentRow.estimatedValue ? currentRow.estimatedValue + ' 万元' : '-' }}</el-descriptions-item>
-          </el-descriptions>
-        </div>
-
-        <!-- 副反应情况 -->
-        <div class="detail-section">
-          <div class="detail-section-title">副反应情况</div>
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="副反应类型">{{ currentRow.reactionType }}</el-descriptions-item>
-            <el-descriptions-item label="副反应时间">{{ currentRow.reactionTime }}</el-descriptions-item>
-            <el-descriptions-item label="临床症状" :span="2">{{ currentRow.symptoms || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="病理解剖" :span="2">{{ currentRow.pathology || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="鉴定结果" :span="2">{{ currentRow.conclusion || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="品种">{{ currentRow.breed || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="岁（月）龄">{{ currentRow.age || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="动物评估金额(万元)">{{ currentRow.estimatedValue ? currentRow.estimatedValue + ' 万元' : '-' }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
@@ -353,10 +387,23 @@
         <div class="detail-section">
           <div class="detail-section-title">药品信息</div>
           <el-descriptions :column="2" border>
-            <el-descriptions-item label="药品名">{{ currentRow.medicine }}</el-descriptions-item>
-            <el-descriptions-item label="厂家名">{{ currentRow.manufacturer || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="批号">{{ currentRow.batchNo || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="剂量">{{ currentRow.dosage || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="疫苗名称">{{ currentRow.medicine }}</el-descriptions-item>
+            <el-descriptions-item label="生产厂家">{{ currentRow.manufacturer || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="疫苗批号">{{ currentRow.batchNo || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="注射计量">{{ currentRow.dosage || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="免疫时间">{{ currentRow.immuneTime || '-' }}</el-descriptions-item>
+          </el-descriptions>
+        </div>
+
+        <!-- 副反应情况 -->
+        <div class="detail-section">
+          <div class="detail-section-title">副反应情况</div>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="死亡时间">{{ currentRow.deathTime || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="流产时间">{{ currentRow.abortionTime || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="临床症状" :span="2">{{ currentRow.symptoms || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="病理解剖" :span="2">{{ currentRow.pathology || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="鉴定结果" :span="2">{{ currentRow.conclusion || '-' }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
@@ -383,20 +430,22 @@
           <el-row :gutter="20">
             <el-col :span="12">
               <div class="sign-block">
-                <div class="sign-label">防疫员签字：</div>
-                <div class="sign-image">
-                  <img v-if="currentRow.staffSign" :src="currentRow.staffSign" alt="防疫员签字" />
-                  <span v-else class="no-sign">未签字</span>
-                </div>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="sign-block">
                 <div class="sign-label">畜主签字：</div>
                 <div class="sign-image">
                   <img v-if="currentRow.ownerSign" :src="currentRow.ownerSign" alt="畜主签字" />
                   <span v-else class="no-sign">未签字</span>
                 </div>
+                <div class="sign-info">畜主电话：{{ currentRow.ownerPhone || '-' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="sign-block">
+                <div class="sign-label">防疫员签字：</div>
+                <div class="sign-image">
+                  <img v-if="currentRow.staffSign" :src="currentRow.staffSign" alt="防疫员签字" />
+                  <span v-else class="no-sign">未签字</span>
+                </div>
+                <div class="sign-info">防疫员电话：{{ currentRow.staffPhone || '-' }}</div>
               </div>
             </el-col>
           </el-row>
@@ -408,6 +457,7 @@
                   <img v-if="currentRow.appraiserSign" :src="currentRow.appraiserSign" alt="鉴定人签字" />
                   <span v-else class="no-sign">未签字</span>
                 </div>
+                <div class="sign-info">鉴定日期：{{ currentRow.appraisalDate || '-' }}</div>
               </div>
             </el-col>
             <el-col :span="12">
@@ -417,6 +467,8 @@
                   <img v-if="currentRow.leaderSign" :src="currentRow.leaderSign" alt="负责人签字" />
                   <span v-else class="no-sign">未签字</span>
                 </div>
+                <div class="sign-info">苏木镇场章：{{ currentRow.sumuStamp || '-' }}</div>
+                <div class="sign-info">负责人日期：{{ currentRow.leaderDate || '-' }}</div>
               </div>
             </el-col>
           </el-row>
@@ -449,14 +501,6 @@ const animalTypeOptions = [
   { value: 'poultry', label: '禽类' }
 ]
 
-const projectOptions = [
-  '2025春防',
-  '2025秋防',
-  '口蹄疫强制免疫',
-  '小反刍兽疫强制免疫',
-  '布病强制免疫'
-]
-
 const medicineOptions = [
   '口蹄疫O型灭活疫苗',
   '口蹄疫O型-A型二价灭活疫苗',
@@ -465,8 +509,6 @@ const medicineOptions = [
   '猪瘟活疫苗',
   '高致病性禽流感灭活疫苗'
 ]
-
-const reactionTypeOptions = ['死亡', '流产', '其他']
 
 // 苏木乡镇选项
 const townOptions = [
@@ -527,78 +569,99 @@ const loading = ref(false)
 const tableData = ref([
   {
     id: 1,
+    reportUnit: '苏尼特左旗动物疫病预防控制中心',
     township: '乌里雅斯太镇',
     village: '巴彦哈日阿图嘎查',
     farmerName: '巴特尔',
-    phone: '13800138001',
-    project: '口蹄疫强制免疫',
+    address: '乌里雅斯太镇巴彦哈日阿图嘎查东侧',
+    ownerPhone: '13800138001',
     animalType: 'cattle',
+    breed: '西门塔尔牛',
     age: '3岁',
     estimatedValue: 1.5,
-    reactionType: '死亡',
-    reactionTime: '2025-03-15',
-    symptoms: '注射部位肿胀，体温升高至41.5℃，精神萎靡，食欲下降',
-    pathology: '肺部充血，肝脏肿大，心肌有出血点',
-    conclusion: '确认为疫苗副反应导致死亡',
     medicine: '口蹄疫O型灭活疫苗',
     manufacturer: 'XX生物制品公司',
     batchNo: '202503001',
     dosage: '2ml',
+    immuneTime: '2025-03-10',
+    deathTime: '2025-03-15',
+    abortionTime: '',
+    symptoms: '注射部位肿胀，体温升高至41.5℃，精神萎靡，食欲下降',
+    pathology: '肺部充血，肝脏肿大，心肌有出血点',
+    conclusion: '确认为疫苗副反应导致死亡',
     photos: [],
     staffSign: '',
+    staffPhone: '15800158001',
     ownerSign: '',
     appraiserSign: '',
-    leaderSign: ''
+    appraisalDate: '2025-03-20',
+    leaderSign: '',
+    sumuStamp: '乌里雅斯太镇',
+    leaderDate: '2025-03-20'
   },
   {
     id: 2,
+    reportUnit: '苏尼特左旗动物疫病预防控制中心',
     township: '萨麦苏木',
     village: '萨如拉塔拉嘎查',
     farmerName: '阿古达木',
-    phone: '13900139002',
-    project: '小反刍兽疫强制免疫',
+    address: '萨麦苏木萨如拉塔拉嘎查北侧',
+    ownerPhone: '13900139002',
     animalType: 'sheep',
+    breed: '苏尼特羊',
     age: '2岁',
     estimatedValue: 0.8,
-    reactionType: '流产',
-    reactionTime: '2025-03-18',
-    symptoms: '注射后24小时出现流产症状，精神萎靡',
-    pathology: '',
-    conclusion: '疑似疫苗副反应导致流产，待进一步鉴定',
     medicine: '小反刍兽疫活疫苗',
     manufacturer: 'YY生物技术公司',
     batchNo: '202503002',
     dosage: '1ml',
+    immuneTime: '2025-03-12',
+    deathTime: '',
+    abortionTime: '2025-03-18',
+    symptoms: '注射后24小时出现流产症状，精神萎靡',
+    pathology: '',
+    conclusion: '疑似疫苗副反应导致流产，待进一步鉴定',
     photos: [],
     staffSign: '',
+    staffPhone: '15800158002',
     ownerSign: '',
     appraiserSign: '',
-    leaderSign: ''
+    appraisalDate: '2025-03-22',
+    leaderSign: '',
+    sumuStamp: '萨麦苏木',
+    leaderDate: '2025-03-22'
   },
   {
     id: 3,
+    reportUnit: '苏尼特左旗动物疫病预防控制中心',
     township: '道特淖尔镇',
     village: '巴彦温都尔嘎查',
     farmerName: '乌力吉',
-    phone: '13700137003',
-    project: '布病强制免疫',
+    address: '道特淖尔镇巴彦温都尔嘎查西侧',
+    ownerPhone: '13700137003',
     animalType: 'cattle',
+    breed: '蒙古牛',
     age: '4岁',
     estimatedValue: 2.0,
-    reactionType: '死亡',
-    reactionTime: '2025-03-17',
-    symptoms: '注射后4小时出现严重过敏反应，呼吸困难，口鼻流沫',
-    pathology: '气管及支气管充血，肺部水肿',
-    conclusion: '确认为疫苗过敏反应导致急性死亡',
     medicine: '布鲁氏菌病活疫苗(S2株)',
     manufacturer: 'ZZ制药厂',
     batchNo: '202503003',
     dosage: '2ml',
+    immuneTime: '2025-03-13',
+    deathTime: '2025-03-17',
+    abortionTime: '',
+    symptoms: '注射后4小时出现严重过敏反应，呼吸困难，口鼻流沫',
+    pathology: '气管及支气管充血，肺部水肿',
+    conclusion: '确认为疫苗过敏反应导致急性死亡',
     photos: [],
     staffSign: '',
+    staffPhone: '15800158003',
     ownerSign: '',
     appraiserSign: '',
-    leaderSign: ''
+    appraisalDate: '2025-03-21',
+    leaderSign: '',
+    sumuStamp: '道特淖尔镇',
+    leaderDate: '2025-03-21'
   }
 ])
 
@@ -608,40 +671,44 @@ const formRef = ref(null)
 const isEdit = ref(false)
 const formData = reactive({
   id: null,
+  reportUnit: '',
   township: '',
   village: '',
   farmerName: '',
-  phone: '',
-  project: '',
+  address: '',
+  ownerPhone: '',
   animalType: '',
+  breed: '',
   age: '',
   estimatedValue: null,
-  reactionType: '',
-  reactionTime: '',
-  symptoms: '',
-  pathology: '',
-  conclusion: '',
   medicine: '',
   manufacturer: '',
   batchNo: '',
   dosage: '',
+  immuneTime: '',
+  deathTime: '',
+  abortionTime: '',
+  symptoms: '',
+  pathology: '',
+  conclusion: '',
   photos: [],
   staffSign: '',
+  staffPhone: '',
   ownerSign: '',
   appraiserSign: '',
-  leaderSign: ''
+  appraisalDate: '',
+  leaderSign: '',
+  sumuStamp: '',
+  leaderDate: ''
 })
 
 const formRules = {
   township: [{ required: true, message: '请选择苏木乡镇', trigger: 'change' }],
   village: [{ required: true, message: '请选择嘎查村落', trigger: 'change' }],
-  farmerName: [{ required: true, message: '请输入牧户名', trigger: 'blur' }],
-  phone: [{ required: true, message: '请输入联系方式', trigger: 'blur' }],
-  project: [{ required: true, message: '请选择防疫项目', trigger: 'change' }],
+  farmerName: [{ required: true, message: '请输入畜主姓名', trigger: 'blur' }],
+  ownerPhone: [{ required: true, message: '请输入畜主电话', trigger: 'blur' }],
   animalType: [{ required: true, message: '请选择畜种', trigger: 'change' }],
-  reactionType: [{ required: true, message: '请选择副反应类型', trigger: 'change' }],
-  reactionTime: [{ required: true, message: '请选择副反应时间', trigger: 'change' }],
-  medicine: [{ required: true, message: '请选择或输入药品名', trigger: 'change' }],
+  medicine: [{ required: true, message: '请选择或输入疫苗名称', trigger: 'change' }],
   staffSign: [{ required: true, message: '请签名', trigger: 'change' }],
   ownerSign: [{ required: true, message: '请签名', trigger: 'change' }],
   appraiserSign: [{ required: true, message: '请签名', trigger: 'change' }],
@@ -754,28 +821,35 @@ const handleSubmit = () => {
 // 重置表单
 const resetForm = () => {
   formData.id = null
+  formData.reportUnit = ''
   formData.township = ''
   formData.village = ''
   formData.farmerName = ''
-  formData.phone = ''
-  formData.project = ''
+  formData.address = ''
+  formData.ownerPhone = ''
   formData.animalType = ''
+  formData.breed = ''
   formData.age = ''
   formData.estimatedValue = null
-  formData.reactionType = ''
-  formData.reactionTime = ''
-  formData.symptoms = ''
-  formData.pathology = ''
-  formData.conclusion = ''
   formData.medicine = ''
   formData.manufacturer = ''
   formData.batchNo = ''
   formData.dosage = ''
+  formData.immuneTime = ''
+  formData.deathTime = ''
+  formData.abortionTime = ''
+  formData.symptoms = ''
+  formData.pathology = ''
+  formData.conclusion = ''
   formData.photos = []
   formData.staffSign = ''
+  formData.staffPhone = ''
   formData.ownerSign = ''
   formData.appraiserSign = ''
+  formData.appraisalDate = ''
   formData.leaderSign = ''
+  formData.sumuStamp = ''
+  formData.leaderDate = ''
 }
 
 // 导出
@@ -849,6 +923,12 @@ const handleExport = () => {
         color: #c0c4cc;
         font-size: 14px;
       }
+    }
+
+    .sign-info {
+      font-size: 13px;
+      color: #606266;
+      margin-bottom: 4px;
     }
   }
 

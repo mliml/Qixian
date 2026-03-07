@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="page-header">
-      <h2>紧急消杀</h2>
+      <h2>加强免疫</h2>
     </div>
 
     <div class="table-container">
@@ -23,12 +23,17 @@
               </el-option-group>
             </el-select>
           </el-form-item>
-          <el-form-item label="嘎查村落">
-            <el-select v-model="searchForm.village" placeholder="请选择" clearable>
-              <el-option v-for="item in villageOptions" :key="item" :label="item" :value="item" />
+          <el-form-item label="畜种">
+            <el-select v-model="searchForm.animalType" placeholder="请选择" clearable>
+              <el-option v-for="item in animalTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
-          <el-form-item label="消毒时间">
+          <el-form-item label="免疫种类">
+            <el-select v-model="searchForm.immuneType" placeholder="请选择" clearable>
+              <el-option v-for="item in projectOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="防疫时间">
             <el-date-picker
               v-model="searchForm.dateRange"
               type="daterange"
@@ -51,8 +56,8 @@
 
       <!-- 操作按钮 -->
       <div class="table-toolbar">
-        <el-button type="danger" @click="handleAdd">
-          <el-icon><Warning /></el-icon>新增紧急消杀
+        <el-button type="primary" @click="handleAdd">
+          <el-icon><Plus /></el-icon>新增
         </el-button>
         <el-button type="success" @click="handleExport">
           <el-icon><Download /></el-icon>导出
@@ -62,17 +67,19 @@
       <!-- 数据表格 -->
       <el-table :data="tableData" style="width: 100%" v-loading="loading">
         <el-table-column prop="township" label="苏木乡镇" min-width="100" />
-        <el-table-column prop="village" label="嘎查村落" min-width="130" />
-        <el-table-column prop="farmerName" label="牧户名" min-width="80" />
-        <el-table-column prop="address" label="地址" min-width="120" />
-        <el-table-column prop="disinfectPlace" label="消毒场所" min-width="120">
+        <el-table-column prop="village" label="嘎查村" min-width="130" />
+        <el-table-column prop="farmerName" label="养殖户" min-width="80" />
+        <el-table-column prop="animalType" label="畜种" width="80" align="center">
           <template #default="{ row }">
-            {{ row.disinfectPlace?.join('、') || '-' }}
+            {{ getAnimalTypeLabel(row.animalType) }}
           </template>
         </el-table-column>
-        <el-table-column prop="drugUsage" label="消毒药用量(瓶/袋)" width="100" align="right" />
-        <el-table-column prop="staffName" label="消毒员" min-width="80" />
-        <el-table-column prop="disinfectTime" label="消毒时间" width="100" align="center" />
+        <el-table-column prop="immuneType" label="免疫种类" min-width="100" />
+        <el-table-column prop="reason" label="加强免疫原因" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="actualCount" label="实有头数" width="80" align="right" />
+        <el-table-column prop="immuneCount" label="防疫头数" width="80" align="right" />
+        <el-table-column prop="medicine" label="药品名" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="immuneDate" label="防疫时间" width="100" align="center" />
         <el-table-column label="操作" width="150" fixed="right" align="center">
           <template #default="{ row }">
             <el-button type="primary" link size="small" @click="handleView(row)">查看</el-button>
@@ -99,11 +106,11 @@
     <!-- 新增/编辑对话框 -->
     <el-dialog
       v-model="formDialogVisible"
-      :title="isEdit ? '编辑紧急消杀记录' : '新增紧急消杀记录'"
+      :title="isEdit ? '编辑加强免疫记录' : '新增加强免疫记录'"
       width="800px"
       :close-on-click-modal="false"
     >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="130px">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
         <!-- 基本信息 -->
         <div class="form-section">
           <div class="form-section-title">基本信息</div>
@@ -121,8 +128,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="嘎查村落" prop="village">
-                <el-select v-model="formData.village" placeholder="请选择嘎查村落" style="width: 100%">
+              <el-form-item label="嘎查村" prop="village">
+                <el-select v-model="formData.village" placeholder="请选择嘎查村" style="width: 100%">
                   <el-option v-for="item in villageOptions" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
@@ -130,13 +137,29 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="牧户名" prop="farmerName">
-                <el-input v-model="formData.farmerName" placeholder="请输入牧户名" />
+              <el-form-item label="养殖户" prop="farmerName">
+                <el-input v-model="formData.farmerName" placeholder="请输入养殖户" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="地址" prop="address">
-                <el-input v-model="formData.address" placeholder="请输入详细地址" />
+              <el-form-item label="联系方式" prop="phone">
+                <el-input v-model="formData.phone" placeholder="请输入联系方式" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="免疫种类" prop="immuneType">
+                <el-select v-model="formData.immuneType" placeholder="请选择免疫种类" style="width: 100%">
+                  <el-option v-for="item in projectOptions" :key="item" :label="item" :value="item" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="加强免疫原因" prop="reason">
+                <el-input v-model="formData.reason" placeholder="请输入加强免疫原因" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -146,98 +169,65 @@
         <div class="form-section">
           <div class="form-section-title">牲畜信息</div>
           <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="存栏羊数(只)" prop="sheepCount">
-                <el-input-number v-model="formData.sheepCount" :min="0" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="存栏牛数(头)" prop="cattleCount">
-                <el-input-number v-model="formData.cattleCount" :min="0" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="其他(种类数量)" prop="otherStock">
-                <el-input v-model="formData.otherStock" placeholder="如：马5匹" />
+            <el-col :span="12">
+              <el-form-item label="畜种" prop="animalType">
+                <el-select v-model="formData.animalType" placeholder="请选择畜种" style="width: 100%">
+                  <el-option v-for="item in animalTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="发病时间" prop="diseaseTime">
-                <el-date-picker v-model="formData.diseaseTime" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </div>
-
-        <!-- 消毒信息 -->
-        <div class="form-section">
-          <div class="form-section-title">消毒信息</div>
-          <el-row :gutter="20">
-            <el-col :span="24">
-              <el-form-item label="消毒场所" prop="disinfectPlace">
-                <el-checkbox-group v-model="formData.disinfectPlace">
-                  <el-checkbox v-for="item in placeOptions" :key="item" :label="item">{{ item }}</el-checkbox>
-                </el-checkbox-group>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="棚圈面积(㎡)" prop="penArea">
-                <el-input-number v-model="formData.penArea" :min="0" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="圈舍面积(㎡)" prop="shedArea">
-                <el-input-number v-model="formData.shedArea" :min="0" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="消毒药用量(瓶/袋)" prop="drugUsage">
-                <el-input-number v-model="formData.drugUsage" :min="0" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="消毒时间" prop="disinfectTime">
-                <el-date-picker v-model="formData.disinfectTime" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="消毒员姓名" prop="staffName">
-                <el-input v-model="formData.staffName" placeholder="请输入消毒员姓名" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </div>
-
-        <!-- 备注 -->
-        <div class="form-section">
-          <div class="form-section-title">备注</div>
-          <el-row>
-            <el-col :span="24">
-              <el-form-item label="备注" prop="remark">
-                <el-input v-model="formData.remark" type="textarea" :rows="2" placeholder="请输入备注信息" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </div>
-
-        <!-- 签字确认 -->
-        <div class="form-section">
-          <div class="form-section-title">签字确认</div>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="牧户签字" prop="farmerSign">
-                <SignaturePad v-model="formData.farmerSign" :width="300" :height="120" placeholder="牧户签字" />
+              <el-form-item label="实有头数" prop="actualCount">
+                <el-input-number v-model="formData.actualCount" :min="0" style="width: 100%" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="消毒员签字" prop="staffSign">
-                <SignaturePad v-model="formData.staffSign" :width="300" :height="120" placeholder="消毒员签字" />
+              <el-form-item label="防疫头数" prop="immuneCount">
+                <el-input-number v-model="formData.immuneCount" :min="0" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 药品信息 -->
+        <div class="form-section">
+          <div class="form-section-title">药品信息</div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="使用药品名" prop="medicine">
+                <el-select
+                  v-model="formData.medicine"
+                  filterable
+                  allow-create
+                  placeholder="请选择或输入药品名"
+                  style="width: 100%"
+                >
+                  <el-option v-for="item in medicineOptions" :key="item" :label="item" :value="item" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="厂家" prop="manufacturer">
+                <el-input v-model="formData.manufacturer" placeholder="请输入厂家" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-form-item label="批号" prop="batchNo">
+                <el-input v-model="formData.batchNo" placeholder="请输入批号" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="剂量" prop="dosage">
+                <el-input v-model="formData.dosage" placeholder="请输入剂量" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="防疫时间" prop="immuneDate">
+                <el-date-picker v-model="formData.immuneDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width: 100%" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -265,6 +255,23 @@
             </el-col>
           </el-row>
         </div>
+
+        <!-- 签字确认 -->
+        <div class="form-section">
+          <div class="form-section-title">签字确认</div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="防疫人员签字" prop="staffSign">
+                <SignaturePad v-model="formData.staffSign" :width="300" :height="120" placeholder="防疫人员签字" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="养殖户签名" prop="ownerSign">
+                <SignaturePad v-model="formData.ownerSign" :width="300" :height="120" placeholder="养殖户签名" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
       </el-form>
       <template #footer>
         <el-button @click="formDialogVisible = false">取消</el-button>
@@ -273,63 +280,41 @@
     </el-dialog>
 
     <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="紧急消杀记录详情" width="700px">
+    <el-dialog v-model="detailDialogVisible" title="加强免疫记录详情" width="700px">
       <div class="detail-content" v-if="currentRow">
         <!-- 基本信息 -->
         <div class="detail-section">
           <div class="detail-section-title">基本信息</div>
           <el-descriptions :column="2" border>
             <el-descriptions-item label="苏木乡镇">{{ currentRow.township }}</el-descriptions-item>
-            <el-descriptions-item label="嘎查村落">{{ currentRow.village }}</el-descriptions-item>
-            <el-descriptions-item label="牧户名">{{ currentRow.farmerName }}</el-descriptions-item>
-            <el-descriptions-item label="地址">{{ currentRow.address || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="嘎查村">{{ currentRow.village }}</el-descriptions-item>
+            <el-descriptions-item label="养殖户">{{ currentRow.farmerName }}</el-descriptions-item>
+            <el-descriptions-item label="联系方式">{{ currentRow.phone }}</el-descriptions-item>
+            <el-descriptions-item label="免疫种类">{{ currentRow.immuneType }}</el-descriptions-item>
+            <el-descriptions-item label="加强免疫原因" :span="2">{{ currentRow.reason }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
         <!-- 牲畜信息 -->
         <div class="detail-section">
           <div class="detail-section-title">牲畜信息</div>
-          <el-descriptions :column="3" border>
-            <el-descriptions-item label="存栏羊(只)">{{ currentRow.sheepCount || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="存栏牛(头)">{{ currentRow.cattleCount || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="其他">{{ currentRow.otherStock || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="发病时间">{{ currentRow.diseaseTime || '-' }}</el-descriptions-item>
-          </el-descriptions>
-        </div>
-
-        <!-- 消毒信息 -->
-        <div class="detail-section">
-          <div class="detail-section-title">消毒信息</div>
           <el-descriptions :column="2" border>
-            <el-descriptions-item label="消毒场所">{{ currentRow.disinfectPlace?.join('、') || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="棚圈面积(㎡)">{{ currentRow.penArea || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="圈舍面积(㎡)">{{ currentRow.shedArea || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="消毒药用量">{{ currentRow.drugUsage ? currentRow.drugUsage + ' 瓶/袋' : '-' }}</el-descriptions-item>
-            <el-descriptions-item label="消毒时间">{{ currentRow.disinfectTime }}</el-descriptions-item>
-            <el-descriptions-item label="消毒员">{{ currentRow.staffName }}</el-descriptions-item>
-            <el-descriptions-item label="备注" :span="2">{{ currentRow.remark || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="畜种">{{ getAnimalTypeLabel(currentRow.animalType) }}</el-descriptions-item>
+            <el-descriptions-item label="实有头数">{{ currentRow.actualCount }}</el-descriptions-item>
+            <el-descriptions-item label="防疫头数">{{ currentRow.immuneCount }}</el-descriptions-item>
           </el-descriptions>
         </div>
 
-        <!-- 签字确认 -->
+        <!-- 药品信息 -->
         <div class="detail-section">
-          <div class="detail-section-title">签字确认</div>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="sign-label">牧户签字：</div>
-              <div class="sign-image">
-                <img v-if="currentRow.farmerSign" :src="currentRow.farmerSign" alt="牧户签字" />
-                <span v-else class="no-sign">未签字</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="sign-label">消毒员签字：</div>
-              <div class="sign-image">
-                <img v-if="currentRow.staffSign" :src="currentRow.staffSign" alt="消毒员签字" />
-                <span v-else class="no-sign">未签字</span>
-              </div>
-            </el-col>
-          </el-row>
+          <div class="detail-section-title">药品信息</div>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="使用药品名">{{ currentRow.medicine }}</el-descriptions-item>
+            <el-descriptions-item label="厂家">{{ currentRow.manufacturer || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="批号">{{ currentRow.batchNo || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="剂量">{{ currentRow.dosage || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="防疫时间" :span="2">{{ currentRow.immuneDate }}</el-descriptions-item>
+          </el-descriptions>
         </div>
 
         <!-- 照片 -->
@@ -346,7 +331,28 @@
               class="photo-item"
             />
           </div>
-          <div v-else class="no-photo">暂无图片</div>
+          <div v-else class="no-photo">暂无照片</div>
+        </div>
+
+        <!-- 签字确认 -->
+        <div class="detail-section">
+          <div class="detail-section-title">签字确认</div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="sign-label">防疫人员签字：</div>
+              <div class="sign-image">
+                <img v-if="currentRow.staffSign" :src="currentRow.staffSign" alt="防疫人员签字" />
+                <span v-else class="no-sign">未签字</span>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="sign-label">养殖户签名：</div>
+              <div class="sign-image">
+                <img v-if="currentRow.ownerSign" :src="currentRow.ownerSign" alt="养殖户签名" />
+                <span v-else class="no-sign">未签字</span>
+              </div>
+            </el-col>
+          </el-row>
         </div>
       </div>
       <template #footer>
@@ -367,6 +373,33 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import SignaturePad from '@/components/SignaturePad.vue'
 
 // 数据字典
+const animalTypeOptions = [
+  { value: 'cattle', label: '牛' },
+  { value: 'sheep', label: '羊' },
+  { value: 'pig', label: '猪' },
+  { value: 'horse', label: '马' },
+  { value: 'camel', label: '骆驼' },
+  { value: 'poultry', label: '禽类' }
+]
+
+const projectOptions = [
+  '2025春防',
+  '2025秋防',
+  '口蹄疫强制免疫',
+  '小反刍兽疫强制免疫',
+  '布病强制免疫'
+]
+
+const medicineOptions = [
+  '口蹄疫O型灭活疫苗',
+  '口蹄疫O型-A型二价灭活疫苗',
+  '小反刍兽疫活疫苗',
+  '布鲁氏菌病活疫苗(S2株)',
+  '猪瘟活疫苗',
+  '高致病性禽流感灭活疫苗'
+]
+
+// 苏木乡镇选项
 const townOptions = [
   '乌里雅斯太镇',
   '道特淖尔镇',
@@ -382,6 +415,7 @@ const sumuOptions = [
   '阿拉坦合力苏木'
 ]
 
+// 嘎查村落选项
 const villageOptions = [
   '恩格尔社区',
   '达日罕社区',
@@ -397,17 +431,21 @@ const villageOptions = [
   '达日罕嘎查'
 ]
 
-const placeOptions = ['棚圈', '圈舍', '其他（工具、场所）']
+const getAnimalTypeLabel = (value) => {
+  const item = animalTypeOptions.find(opt => opt.value === value)
+  return item ? item.label : value
+}
 
+// 搜索表单
 // 年份选项
 const currentYear = new Date().getFullYear()
 const yearOptions = Array.from({ length: 10 }, (_, i) => currentYear - i)
 
-// 搜索表单
 const searchForm = reactive({
   year: '',
   township: '',
-  village: '',
+  animalType: '',
+  immuneType: '',
   dateRange: []
 })
 
@@ -421,66 +459,63 @@ const loading = ref(false)
 const tableData = ref([
   {
     id: 1,
-    township: '满都胡宝拉格镇',
-    village: '舒盖图社区',
-    farmerName: '朝鲁门',
-    address: 'XX路XX号',
-    sheepCount: 100,
-    cattleCount: 20,
-    otherStock: '',
-    diseaseTime: '2025-03-05',
-    penArea: 150,
-    shedArea: 80,
-    remark: '紧急消杀',
-    disinfectTime: '2025-03-06',
-    disinfectPlace: ['棚圈', '圈舍', '其他（工具、场所）'],
-    drugUsage: 12,
-    staffName: '紧急消杀员A',
-    farmerSign: '',
+    township: '乌里雅斯太镇',
+    village: '巴彦哈日阿图嘎查',
+    farmerName: '巴特尔',
+    phone: '13800138001',
+    immuneType: '口蹄疫强制免疫',
+    reason: '发现疑似口蹄疫病例，需紧急免疫',
+    animalType: 'cattle',
+    actualCount: 200,
+    immuneCount: 200,
+    medicine: '口蹄疫O型灭活疫苗',
+    manufacturer: 'XX生物制品公司',
+    batchNo: '202503010',
+    dosage: '2ml',
+    immuneDate: '2025-03-02',
+    photos: [],
     staffSign: '',
-    photos: []
+    ownerSign: ''
   },
   {
     id: 2,
-    township: '嘎海乐苏木',
-    village: '乌兰格日勒嘎查',
-    farmerName: '那仁巴图',
-    address: '',
-    sheepCount: 180,
-    cattleCount: 35,
-    otherStock: '马2匹',
-    diseaseTime: '2025-03-07',
-    penArea: 200,
-    shedArea: 120,
-    remark: '',
-    disinfectTime: '2025-03-09',
-    disinfectPlace: ['棚圈', '圈舍'],
-    drugUsage: 15,
-    staffName: '紧急消杀员B',
-    farmerSign: '',
+    township: '萨麦苏木',
+    village: '萨如拉塔拉嘎查',
+    farmerName: '阿古达木',
+    phone: '13900139002',
+    immuneType: '小反刍兽疫强制免疫',
+    reason: '周边地区发生小反刍兽疫疫情',
+    animalType: 'sheep',
+    actualCount: 500,
+    immuneCount: 500,
+    medicine: '小反刍兽疫活疫苗',
+    manufacturer: 'YY生物技术公司',
+    batchNo: '202503020',
+    dosage: '1ml',
+    immuneDate: '2025-03-04',
+    photos: [],
     staffSign: '',
-    photos: []
+    ownerSign: ''
   },
   {
     id: 3,
-    township: '阿拉坦合力苏木',
-    village: '巴彦杭盖嘎查',
-    farmerName: '额尔敦',
-    address: 'YY路YY号',
-    sheepCount: 60,
-    cattleCount: 45,
-    otherStock: '',
-    diseaseTime: '2025-03-09',
-    penArea: null,
-    shedArea: 180,
-    remark: '',
-    disinfectTime: '2025-03-11',
-    disinfectPlace: ['圈舍', '其他（工具、场所）'],
-    drugUsage: 10,
-    staffName: '紧急消杀员C',
-    farmerSign: '',
+    township: '道特淖尔镇',
+    village: '巴彦温都尔嘎查',
+    farmerName: '乌力吉',
+    phone: '13700137003',
+    immuneType: '布病强制免疫',
+    reason: '检测发现布病阳性，启动紧急免疫',
+    animalType: 'cattle',
+    actualCount: 150,
+    immuneCount: 150,
+    medicine: '布鲁氏菌病活疫苗(S2株)',
+    manufacturer: 'ZZ制药厂',
+    batchNo: '202503030',
+    dosage: '2ml',
+    immuneDate: '2025-03-06',
+    photos: [],
     staffSign: '',
-    photos: []
+    ownerSign: ''
   }
 ])
 
@@ -493,41 +528,41 @@ const formData = reactive({
   township: '',
   village: '',
   farmerName: '',
-  address: '',
-  sheepCount: null,
-  cattleCount: null,
-  otherStock: '',
-  diseaseTime: '',
-  penArea: null,
-  shedArea: null,
-  remark: '',
-  disinfectTime: '',
-  disinfectPlace: [],
-  drugUsage: null,
-  staffName: '',
-  farmerSign: '',
+  phone: '',
+  immuneType: '',
+  reason: '',
+  animalType: '',
+  actualCount: null,
+  immuneCount: null,
+  medicine: '',
+  manufacturer: '',
+  batchNo: '',
+  dosage: '',
+  immuneDate: '',
+  photos: [],
   staffSign: '',
-  photos: []
+  ownerSign: ''
 })
 
 const formRules = {
   township: [{ required: true, message: '请选择苏木乡镇', trigger: 'change' }],
-  village: [{ required: true, message: '请选择嘎查村落', trigger: 'change' }],
-  farmerName: [{ required: true, message: '请输入牧户名', trigger: 'blur' }],
-  disinfectTime: [{ required: true, message: '请选择消毒时间', trigger: 'change' }],
-  disinfectPlace: [{ required: true, message: '请选择消毒场所', trigger: 'change' }],
-  staffName: [{ required: true, message: '请输入消毒员姓名', trigger: 'blur' }],
-  farmerSign: [{ required: true, message: '请签名', trigger: 'change' }],
-  staffSign: [{ required: true, message: '请签名', trigger: 'change' }]
+  village: [{ required: true, message: '请选择嘎查村', trigger: 'change' }],
+  farmerName: [{ required: true, message: '请输入养殖户', trigger: 'blur' }],
+  phone: [{ required: true, message: '请输入联系方式', trigger: 'blur' }],
+  immuneType: [{ required: true, message: '请选择免疫种类', trigger: 'change' }],
+  reason: [{ required: true, message: '请输入加强免疫原因', trigger: 'blur' }],
+  animalType: [{ required: true, message: '请选择畜种', trigger: 'change' }],
+  actualCount: [{ required: true, message: '请输入实有头数', trigger: 'blur' }],
+  immuneCount: [{ required: true, message: '请输入防疫头数', trigger: 'blur' }],
+  medicine: [{ required: true, message: '请选择或输入药品名', trigger: 'change' }],
+  immuneDate: [{ required: true, message: '请选择防疫时间', trigger: 'change' }],
+  staffSign: [{ required: true, message: '请签名', trigger: 'change' }],
+  ownerSign: [{ required: true, message: '请签名', trigger: 'change' }]
 }
 
 // 详情相关
 const detailDialogVisible = ref(false)
 const currentRow = ref(null)
-
-// 图片预览
-const previewVisible = ref(false)
-const previewUrl = ref('')
 
 // 搜索
 const handleSearch = () => {
@@ -539,7 +574,8 @@ const handleSearch = () => {
 const handleReset = () => {
   searchForm.year = ''
   searchForm.township = ''
-  searchForm.village = ''
+  searchForm.animalType = ''
+  searchForm.immuneType = ''
   searchForm.dateRange = []
   handleSearch()
 }
@@ -554,6 +590,19 @@ const handleCurrentChange = (val) => {
   currentPage.value = val
 }
 
+// 图片预览
+const previewVisible = ref(false)
+const previewUrl = ref('')
+
+const handlePreview = (file) => {
+  previewUrl.value = file.url
+  previewVisible.value = true
+}
+
+const handleRemove = (file) => {
+  console.log('移除图片:', file)
+}
+
 // 新增
 const handleAdd = () => {
   isEdit.value = false
@@ -566,7 +615,6 @@ const handleEdit = (row) => {
   isEdit.value = true
   Object.assign(formData, {
     ...row,
-    disinfectPlace: row.disinfectPlace ? [...row.disinfectPlace] : [],
     photos: row.photos ? [...row.photos] : []
   })
   formDialogVisible.value = true
@@ -622,32 +670,20 @@ const resetForm = () => {
   formData.township = ''
   formData.village = ''
   formData.farmerName = ''
-  formData.address = ''
-  formData.sheepCount = null
-  formData.cattleCount = null
-  formData.otherStock = ''
-  formData.diseaseTime = ''
-  formData.penArea = null
-  formData.shedArea = null
-  formData.remark = ''
-  formData.disinfectTime = ''
-  formData.disinfectPlace = []
-  formData.drugUsage = null
-  formData.staffName = ''
-  formData.farmerSign = ''
-  formData.staffSign = ''
+  formData.phone = ''
+  formData.immuneType = ''
+  formData.reason = ''
+  formData.animalType = ''
+  formData.actualCount = null
+  formData.immuneCount = null
+  formData.medicine = ''
+  formData.manufacturer = ''
+  formData.batchNo = ''
+  formData.dosage = ''
+  formData.immuneDate = ''
   formData.photos = []
-}
-
-// 图片上传预览
-const handlePreview = (file) => {
-  previewUrl.value = file.url
-  previewVisible.value = true
-}
-
-// 图片移除
-const handleRemove = (file) => {
-  console.log('移除图片:', file)
+  formData.staffSign = ''
+  formData.ownerSign = ''
 }
 
 // 导出
